@@ -1,0 +1,28 @@
+name: Filmko parts mirror
+on:
+  schedule:
+    - cron: "40 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: filmko-mirror
+  cancel-in-progress: false
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - uses: actions/checkout@v4
+        with:
+          repository: aaaaaaaaaaaaaana-tech/filmko-backup-4
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: priv
+          fetch-depth: 0
+      - name: Mirror video parts to second storage
+        run: node ../code/mirror.js
+        working-directory: priv
+        env:
+          CONTENT_KEY: ${{ secrets.CONTENT_KEY }}
+          MIRROR_BUDGET_MIN: "320"
